@@ -1,0 +1,106 @@
+/* ============================================================
+   ばすで おでかけ！ — スタイルシート
+   2歳児向け: ボタンは大きく・誤操作でレイアウトが崩れないように
+   ============================================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* 長押しでの文字選択・コピーメニューを出さない */
+  -webkit-user-select: none;
+  user-select: none;
+  /* タップ時のグレーのハイライトを消す */
+  -webkit-tap-highlight-color: transparent;
+  /* iOS 長押しでの画像保存メニューなどを抑止 */
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  /* スクロールやバウンス（ゴムのように伸びる動き）を完全に止める */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  /* ブラウザ既定のタッチ操作（スクロール・ピンチズーム）を無効化 */
+  touch-action: none;
+  background: #8fd8ff; /* 読み込み中も空色 */
+}
+
+/* ===== ゲームキャンバス（全画面） ===== */
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;   /* 古いブラウザ向けフォールバック */
+  height: 100dvh;  /* アドレスバーの出入りに追従する新しい単位 */
+  display: block;
+  touch-action: none;
+}
+
+/* ===== オーバーレイ（スタート / もう一回） =====
+   画面全体がタップ可能。ボタンは「押す場所の目印」の役割 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+/* ===== 大きな丸ボタン ===== */
+.big-btn {
+  width: clamp(110px, 24vmin, 180px);
+  height: clamp(110px, 24vmin, 180px);
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffb84d, #ff8c1a 65%, #f2740d);
+  box-shadow:
+    0 10px 0 #d96400,                 /* 下の厚み（押せそうな立体感） */
+    0 16px 30px rgba(0, 0, 0, 0.25);  /* ふんわり影 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+  /* ぷかぷか浮くアニメーションで「押してみたい！」を誘う */
+  animation: floaty 1.6s ease-in-out infinite;
+}
+
+/* 押した瞬間にむぎゅっと沈む */
+.big-btn:active {
+  transform: translateY(6px) scale(0.96);
+  box-shadow:
+    0 4px 0 #d96400,
+    0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes floaty {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -10px; }
+}
+
+/* 「もう一回」ボタンはゴールのお祝いが見えるよう、少し下に配置 */
+#replay-overlay {
+  align-items: flex-end;
+  padding-bottom: max(9vh, env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+#replay-btn {
+  background: radial-gradient(circle at 32% 28%, #7de07d, #38c53e 65%, #2aa832);
+  box-shadow:
+    0 10px 0 #1f8c27,
+    0 16px 30px rgba(0, 0, 0, 0.25);
+}
+
+#replay-btn:active {
+  box-shadow:
+    0 4px 0 #1f8c27,
+    0 8px 16px rgba(0, 0, 0, 0.2);
+}

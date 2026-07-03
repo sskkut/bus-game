@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホで拡大縮小されないように固定（2歳児が触ってもレイアウトが崩れない） -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ばすで おでかけ！</title>
+  <!-- 家族用のページなので検索エンジンには載せない -->
+  <meta name="robots" content="noindex">
+
+
+  <!-- ===== PWA 用の設定 ===== -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#8fd8ff">
+  <!-- iPhone / iPad の「ホーム画面に追加」用 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ばす">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ゲーム画面（すべて Canvas に描画する） -->
+  <canvas id="game"></canvas>
+
+  <!-- ===== スタート画面のオーバーレイ =====
+       画面のどこをタップしても始まる（2歳児はボタンを正確に押せないため） -->
+  <div id="start-overlay" class="overlay">
+    <button id="start-btn" class="big-btn" aria-label="スタート">
+      <!-- ▶ 再生マーク（文字を使わないアイコン） -->
+      <svg viewBox="0 0 100 100" width="60%" height="60%">
+        <polygon points="30,20 85,50 30,80" fill="#fff"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ===== ゴール後の「もう一回」オーバーレイ ===== -->
+  <div id="replay-overlay" class="overlay hidden">
+    <button id="replay-btn" class="big-btn" aria-label="もういっかい">
+      <!-- 🔁 くるっと回る矢印（もう一回のアイコン） -->
+      <svg viewBox="0 0 100 100" width="62%" height="62%">
+        <path d="M 50 15 A 35 35 0 1 1 15 50" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+        <polygon points="50,0 50,32 74,16" fill="#fff"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 効果音（Web Audio API）→ ゲーム本体 の順に読み込む -->
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+  <script>
+    // ===== Service Worker 登録（PWA化の準備）=====
+    // https または localhost のときだけ有効（それ以外の環境ではそっとスキップ）
+    if ('serviceWorker' in navigator &&
+        (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {
+          /* 登録に失敗してもゲームはそのまま遊べる */
+        });
+      });
+    }
+  </script>
+</body>
+</html>

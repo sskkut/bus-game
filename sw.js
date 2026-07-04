@@ -6,7 +6,7 @@
    ゲームを更新したら CACHE_NAME の数字を上げること
    ============================================================ */
 
-const CACHE_NAME = 'bus-game-v2';
+const CACHE_NAME = 'bus-game-v3';
 
 // キャッシュしておくファイル一覧
 const FILES = [
@@ -14,6 +14,8 @@ const FILES = [
   './index.html',
   './style.css',
   './game.js',
+  './wash.js',
+  './menu.js',
   './audio.js',
   './manifest.webmanifest',
   './assets/icon.svg',

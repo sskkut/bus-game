@@ -26,31 +26,99 @@
   <!-- ゲーム画面（すべて Canvas に描画する） -->
   <canvas id="game"></canvas>
 
-  <!-- ===== スタート画面のオーバーレイ =====
-       画面のどこをタップしても始まる（2歳児はボタンを正確に押せないため） -->
+  <!-- ===== ゲームえらび画面のオーバーレイ =====
+       文字が読めなくても選べるよう、大きな「絵」のボタン2つで選ぶ -->
   <div id="start-overlay" class="overlay">
-    <button id="start-btn" class="big-btn" aria-label="スタート">
-      <!-- ▶ 再生マーク（文字を使わないアイコン） -->
-      <svg viewBox="0 0 100 100" width="60%" height="60%">
-        <polygon points="30,20 85,50 30,80" fill="#fff"/>
-      </svg>
-    </button>
+    <div class="menu-buttons">
+      <div class="menu-item">
+        <button id="menu-drive-btn" class="big-btn" aria-label="うんてん">
+          <!-- 走るバス＋スピード線（うんてんゲーム） -->
+          <svg viewBox="0 0 100 100" width="74%" height="74%">
+            <g fill="#fff">
+              <rect x="22" y="32" width="64" height="36" rx="9"/>
+              <circle cx="40" cy="70" r="7.5"/>
+              <circle cx="70" cy="70" r="7.5"/>
+              <rect x="2" y="38" width="14" height="5.5" rx="2.75" opacity="0.9"/>
+              <rect x="6" y="50" width="11" height="5.5" rx="2.75" opacity="0.7"/>
+              <rect x="3" y="62" width="8" height="5.5" rx="2.75" opacity="0.5"/>
+            </g>
+            <g fill="#f2740d">
+              <rect x="28" y="39" width="13" height="13" rx="3.5"/>
+              <rect x="47" y="39" width="13" height="13" rx="3.5"/>
+              <rect x="66" y="39" width="14" height="13" rx="3.5"/>
+            </g>
+          </svg>
+        </button>
+        <span class="menu-caption">うんてん</span>
+      </div>
+      <div class="menu-item">
+        <button id="menu-wash-btn" class="big-btn blue" aria-label="せんしゃ">
+          <!-- バス＋泡＋スポンジ（せんしゃゲーム） -->
+          <svg viewBox="0 0 100 100" width="74%" height="74%">
+            <g fill="#fff">
+              <rect x="14" y="42" width="58" height="30" rx="8"/>
+              <circle cx="30" cy="74" r="6.5"/>
+              <circle cx="56" cy="74" r="6.5"/>
+              <circle cx="24" cy="24" r="9" opacity="0.95"/>
+              <circle cx="46" cy="14" r="6" opacity="0.75"/>
+              <circle cx="64" cy="25" r="7.5" opacity="0.85"/>
+              <circle cx="82" cy="14" r="5" opacity="0.6"/>
+            </g>
+            <g fill="#1b8fd0">
+              <rect x="20" y="48" width="12" height="11" rx="3"/>
+              <rect x="37" y="48" width="12" height="11" rx="3"/>
+              <rect x="54" y="48" width="12" height="11" rx="3"/>
+            </g>
+            <rect x="74" y="48" width="20" height="14" rx="4.5" fill="#ffd93d"/>
+          </svg>
+        </button>
+        <span class="menu-caption">せんしゃ</span>
+      </div>
+    </div>
   </div>
 
-  <!-- ===== ゴール後の「もう一回」オーバーレイ ===== -->
+  <!-- ===== ゴール後の「もう一回」オーバーレイ =====
+       どこをタップしても もう一回。ホームボタンだけ例外 -->
   <div id="replay-overlay" class="overlay hidden">
-    <button id="replay-btn" class="big-btn" aria-label="もういっかい">
-      <!-- 🔁 くるっと回る矢印（もう一回のアイコン） -->
-      <svg viewBox="0 0 100 100" width="62%" height="62%">
-        <path d="M 50 15 A 35 35 0 1 1 15 50" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
-        <polygon points="50,0 50,32 74,16" fill="#fff"/>
-      </svg>
-    </button>
+    <div class="end-buttons">
+      <button id="home-btn" class="small-btn" aria-label="ゲームをえらぶ">
+        <!-- 🏠 おうち（メニューに戻る） -->
+        <svg viewBox="0 0 100 100" width="58%" height="58%">
+          <path d="M50 18 L88 52 L76 52 L76 84 L58 84 L58 62 L42 62 L42 84 L24 84 L24 52 L12 52 Z" fill="#5a7d9e"/>
+        </svg>
+      </button>
+      <button id="replay-btn" class="big-btn green" aria-label="もういっかい">
+        <!-- 🔁 くるっと回る矢印（もう一回のアイコン） -->
+        <svg viewBox="0 0 100 100" width="62%" height="62%">
+          <path d="M 50 15 A 35 35 0 1 1 15 50" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+          <polygon points="50,0 50,32 74,16" fill="#fff"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
-  <!-- 効果音（Web Audio API）→ ゲーム本体 の順に読み込む -->
+  <!-- ===== 洗車が終わったあとのオーバーレイ ===== -->
+  <div id="wash-end-overlay" class="overlay hidden">
+    <div class="end-buttons">
+      <button id="wash-home-btn" class="small-btn" aria-label="ゲームをえらぶ">
+        <svg viewBox="0 0 100 100" width="58%" height="58%">
+          <path d="M50 18 L88 52 L76 52 L76 84 L58 84 L58 62 L42 62 L42 84 L24 84 L24 52 L12 52 Z" fill="#5a7d9e"/>
+        </svg>
+      </button>
+      <button id="wash-replay-btn" class="big-btn blue" aria-label="もういっかい">
+        <svg viewBox="0 0 100 100" width="62%" height="62%">
+          <path d="M 50 15 A 35 35 0 1 1 15 50" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+          <polygon points="50,0 50,32 74,16" fill="#fff"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 効果音 → ゲーム本体 → 洗車ゲーム → メニュー配線 の順に読み込む -->
   <script src="audio.js"></script>
   <script src="game.js"></script>
+  <script src="wash.js"></script>
+  <script src="menu.js"></script>
   <script>
     // ===== Service Worker 登録（PWA化の準備）=====
     // https または localhost のときだけ有効（それ以外の環境ではそっとスキップ）

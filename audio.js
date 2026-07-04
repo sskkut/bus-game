@@ -10,6 +10,14 @@
      AudioFX.sparkle()   … キラキラ（星を取ったとき）
      AudioFX.applause()  … 拍手（ゴールのお祝い）
      AudioFX.engine(r)   … 走行音。r は速度の割合 0〜1（毎フレーム呼ぶ）
+
+   せんしゃ（洗車ゲーム）用:
+     AudioFX.squeak()      … キュッ（スポンジでこする）
+     AudioFX.bubblePop()   … ぷく（泡がはじける）
+     AudioFX.showerStart() … シャワーのザーッを鳴らし始める
+     AudioFX.showerStop()  … シャワーを止める
+     AudioFX.splash()      … パシャ（水しぶき）
+     AudioFX.peta()        … ぺたっ（ステッカーを貼る）
    ============================================================ */
 
 const AudioFX = (() => {
@@ -199,6 +207,145 @@ const AudioFX = (() => {
     }
   }
 
+  /* ---------- キュッ（スポンジでこする音） ----------
+     音程をすばやく上げて戻すと、ガラスをこするキュッになる。
+     鳴らしすぎるとうるさいので、呼び出し側で間隔をあけること */
+  function squeak() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const base = 560 + Math.random() * 160; // 毎回すこし違う高さに
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.linearRampToValueAtTime(base * 1.5, t + 0.05); // キュッと上がって
+    osc.frequency.linearRampToValueAtTime(base * 0.95, t + 0.11); // すっと戻る
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+
+    osc.connect(gain).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.16);
+  }
+
+  /* ---------- ぷく（泡がはじける音） ----------
+     低い音から高い音へ短く駆け上がると「ぷくっ」に聞こえる */
+  function bubblePop() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const base = 250 * (0.8 + Math.random() * 0.6); // 泡の大きさがバラバラな感じ
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 2.4, t + 0.08);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.07, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+
+    osc.connect(gain).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.11);
+  }
+
+  /* ---------- シャワー（ザーッ） ----------
+     拍手用のノイズをループ再生して、水っぽい帯域だけ通す。
+     start で鳴らし始め、stop でふわっと止める */
+  let showerSrc = null;
+  let showerGain = null;
+
+  function showerStart() {
+    if (!ctx || !noiseBuffer || showerSrc) return; // 二重に鳴らさない
+    const t = ctx.currentTime;
+
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800; // シャーッという水の帯域
+    filter.Q.value = 0.7;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.06, t + 0.3); // ふわっと出す
+
+    src.connect(filter).connect(gain).connect(master);
+    src.start();
+    showerSrc = src;
+    showerGain = gain;
+  }
+
+  function showerStop() {
+    if (!ctx || !showerSrc) return;
+    const t = ctx.currentTime;
+    const src = showerSrc;
+    const gain = showerGain;
+    showerSrc = null;
+    showerGain = null;
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
+    gain.gain.linearRampToValueAtTime(0.0001, t + 0.4); // ふわっと消す
+    src.stop(t + 0.45);
+  }
+
+  /* ---------- パシャ（水しぶき） ----------
+     ノイズの高い成分だけを一瞬鳴らす */
+  function splash() {
+    if (!ctx || !noiseBuffer) return;
+    const t = ctx.currentTime;
+
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 1200;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+    src.connect(filter).connect(gain).connect(master);
+    src.start(t, Math.random() * 0.5, 0.18);
+  }
+
+  /* ---------- ぺたっ（ステッカーを貼る） ----------
+     低くぷにっと落ちる音＋「貼れた！」の短いチップ音 */
+  function peta() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    // ぷにっ
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(500, t);
+    osc.frequency.exponentialRampToValueAtTime(240, t + 0.09);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.connect(gain).connect(master);
+    osc.start(t);
+    osc.stop(t + 0.13);
+
+    // チップ音（貼れた！）
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.value = 660;
+    const gain2 = ctx.createGain();
+    gain2.gain.setValueAtTime(0, t + 0.07);
+    gain2.gain.linearRampToValueAtTime(0.1, t + 0.09);
+    gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    osc2.connect(gain2).connect(master);
+    osc2.start(t + 0.07);
+    osc2.stop(t + 0.17);
+  }
+
   /* ---------- 画面が隠れたとき用（音を止める / 戻す） ---------- */
   function suspend() {
     if (ctx && ctx.state === 'running') ctx.suspend();
@@ -208,5 +355,8 @@ const AudioFX = (() => {
   }
 
   // 外に公開する関数たち
-  return { init, horn, pop, sparkle, applause, engine, suspend, resume };
+  return {
+    init, horn, pop, sparkle, applause, engine, suspend, resume,
+    squeak, bubblePop, showerStart, showerStop, splash, peta,
+  };
 })();

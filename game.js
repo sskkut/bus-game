@@ -725,7 +725,8 @@ resize();
    11. ゲームの状態
    ============================================================ */
 
-let state = 'title'; // 'title'（はじまり） / 'drive'（ドライブ中） / 'goal'（とうちゃく！）
+let scene = 'menu';  // どのゲーム画面か: 'menu'（えらぶ） / 'drive'（うんてん） / 'wash'（せんしゃ）
+let state = 'title'; // ドライブ内部の状態: 'title'（はじまり） / 'drive'（ドライブ中） / 'goal'（とうちゃく！）
 let world = null;    // 走っている世界のすべての情報
 
 /** 新しい世界（1回のドライブ）を用意する */
@@ -880,8 +881,9 @@ function addConfetti(w, x, y, fromTap) {
 const startOverlay = document.getElementById('start-overlay');
 const replayOverlay = document.getElementById('replay-overlay');
 
-/** ドライブ開始（タイトルから & もう一回から） */
+/** ドライブ開始（メニューから & もう一回から） */
 function startDrive() {
+  scene = 'drive';
   world = makeWorld(STAGES[0]);
   state = 'drive';
   startOverlay.classList.add('hidden');
@@ -890,10 +892,7 @@ function startDrive() {
   AudioFX.horn(); // 「しゅっぱつ！ブッブー！」
 }
 
-startOverlay.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  startDrive();
-});
+// ※ メニューのボタン配線は menu.js にある（うんてん / せんしゃ の2択のため）
 
 replayOverlay.addEventListener('pointerdown', (e) => {
   e.preventDefault();
@@ -902,6 +901,7 @@ replayOverlay.addEventListener('pointerdown', (e) => {
 
 // ゲーム画面のタップ = バスが前進！
 canvas.addEventListener('pointerdown', (e) => {
+  if (scene !== 'drive') return; // 洗車中などのタップがドライブ世界に漏れないように
   e.preventDefault();
   AudioFX.init(); // 念のため毎回（iOSの音対策）
 
@@ -1483,8 +1483,16 @@ function loop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  update(dt);
-  draw();
+  // せんしゃ（洗車ゲーム）中は wash.js に任せる。
+  // window.WashGame のガードのおかげで、wash.js が読み込みに
+  // 失敗していてもドライブゲームは今まで通り遊べる
+  if (scene === 'wash' && window.WashGame) {
+    WashGame.update(dt);
+    WashGame.draw();
+  } else {
+    update(dt);
+    draw();
+  }
 
   requestAnimationFrame(loop);
 }

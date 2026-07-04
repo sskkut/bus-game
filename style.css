@@ -86,21 +86,93 @@ html, body {
   50%      { translate: 0 -10px; }
 }
 
-/* 「もう一回」ボタンはゴールのお祝いが見えるよう、少し下に配置 */
-#replay-overlay {
-  align-items: flex-end;
-  padding-bottom: max(9vh, env(safe-area-inset-bottom, 0px) + 24px);
+/* ===== ゲームえらびメニュー（うんてん / せんしゃ） ===== */
+.menu-buttons {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(28px, 9vmin, 72px);
 }
 
-#replay-btn {
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.5vmin, 18px);
+}
+
+/* ボタンの下のひらがな（読めない子でも大丈夫。親のガイド用） */
+.menu-caption {
+  font-family: "Hiragino Maru Gothic ProN", "BIZ UDGothic", "Yu Gothic", sans-serif;
+  font-weight: 900;
+  font-size: clamp(18px, 4.5vmin, 30px);
+  color: #fff;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.18),
+    0 0 12px rgba(0, 0, 0, 0.15);
+}
+
+/* せんしゃボタン（水色バリアント） */
+.big-btn.blue {
+  background: radial-gradient(circle at 32% 28%, #6fd6ff, #2ba6e8 65%, #1b8fd0);
+  box-shadow:
+    0 10px 0 #1573ab,
+    0 16px 30px rgba(0, 0, 0, 0.25);
+}
+
+.big-btn.blue:active {
+  box-shadow:
+    0 4px 0 #1573ab,
+    0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* もう一回ボタン（緑バリアント） */
+.big-btn.green {
   background: radial-gradient(circle at 32% 28%, #7de07d, #38c53e 65%, #2aa832);
   box-shadow:
     0 10px 0 #1f8c27,
     0 16px 30px rgba(0, 0, 0, 0.25);
 }
 
-#replay-btn:active {
+.big-btn.green:active {
   box-shadow:
     0 4px 0 #1f8c27,
     0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== ゲーム後のボタン列（ホーム + もう一回） ===== */
+.end-buttons {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 7vmin, 60px);
+}
+
+/* 小さめの白いホームボタン（それでも2歳児が押せる大きさは確保） */
+.small-btn {
+  width: clamp(76px, 15vmin, 120px);
+  height: clamp(76px, 15vmin, 120px);
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #eef2f7 70%, #dbe2ea);
+  box-shadow:
+    0 8px 0 #b8c4d1,
+    0 12px 24px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.small-btn:active {
+  transform: translateY(5px) scale(0.96);
+  box-shadow:
+    0 3px 0 #b8c4d1,
+    0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 「もう一回」系はお祝いの様子が見えるよう、少し下に配置 */
+#replay-overlay,
+#wash-end-overlay {
+  align-items: flex-end;
+  padding-bottom: max(9vh, env(safe-area-inset-bottom, 0px) + 24px);
 }
